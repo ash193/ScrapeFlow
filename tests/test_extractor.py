@@ -88,6 +88,22 @@ async def test_extract_page_success():
     
     # ensure the original URL is preserved
     assert result["url"] == "https://example.com/"
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_extract_page_makes_single_request():
+    # a successful extraction should download the page exactly once
+    route = respx.get("https://example.com/").mock(
+        return_value=httpx.Response(200, text=SAMPLE_HTML)
+    )
+
+    await extract_page(
+        url="https://example.com/",
+        selectors={"heading": "h1"}
+    )
+
+    # confirm the page was requested only once
+    assert route.call_count == 1
     
 @pytest.mark.asyncio
 @respx.mock

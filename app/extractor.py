@@ -62,9 +62,6 @@ async def extract_page(
     
     # create a client that uses our restricted network backend
     async with create_http_client() as client:
-        response = await client.get(url)
-        response.raise_for_status()
-        
         # Download the page without blocking the event loop 
         # while the network request is in progress
         response = await client.get(url)
